@@ -14,6 +14,7 @@
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.UUID;
 
 public class BookMyStayApp {
 
@@ -67,7 +68,6 @@ public class BookMyStayApp {
                 System.out.println("Request rejected: " + e.getMessage());
             }
         }
-        scanner.close();
         bookingQueue.displayQueue();
         System.out.println("\nNo inventory mutation occurs at this stage.");
 
@@ -78,6 +78,25 @@ public class BookMyStayApp {
         bookingService.displayAllocatedRooms();
         System.out.println("\n=== Inventory After Booking ===");
         inventory.displayInventory();
+
+        // --- UC9: Cancellation & Controlled Rollback ---
+        System.out.println("\nEnter reservation IDs to cancel (type 'done' to finish):");
+        while (true) {
+            System.out.print("Reservation ID: ");
+            String reservationIdInput = scanner.nextLine();
+            if (reservationIdInput.equalsIgnoreCase("done")) {
+                break;
+            }
+            try {
+                UUID reservationId = UUID.fromString(reservationIdInput.trim());
+                bookingService.cancelBooking(reservationId);
+                System.out.println("\n=== Inventory After Cancellation ===");
+                inventory.displayInventory();
+            } catch (IllegalArgumentException e) {
+                System.out.println("Cancellation rejected: invalid reservation ID format.");
+            }
+        }
+        scanner.close();
 
         // --- UC8: Historical Tracking & Reporting ---
         BookingReportService reportService = new BookingReportService(bookingHistory);
