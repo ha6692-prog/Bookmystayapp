@@ -1,26 +1,36 @@
 /**
- * BookMyStayApp
- * 
- * This class serves as the entry point for the Hotel Booking Management System.
- * It demonstrates how a Java application starts execution using the main() method.
- * 
- * The application prints a welcome message along with version details.
- * 
- * @author Hitesh
- * @version 1.0
+ * BookMyStayApp - UC2 Implementation
+ * Demonstrates room types and static availability
  */
 public class BookMyStayApp {
 
-    /**
-     * Main method - entry point of the application
-     * @param args command-line arguments
-     */
     public static void main(String[] args) {
 
-        System.out.println("==================================");
-        System.out.println("   Welcome to BookMyStayApp");
-        System.out.println("   Hotel Booking System v1.0");
-        System.out.println("==================================");
+        System.out.println("===== BookMyStayApp v1.0 =====");
 
+        // Create Room Objects (Polymorphism)
+        Room single = new SingleRoom();
+        Room doubleRoom = new DoubleRoom();
+        Room suite = new SuiteRoom();
+
+        // Static Availability (NO data structures yet)
+        int singleAvailable = 5;
+        int doubleAvailable = 3;
+        int suiteAvailable = 2;
+
+        // Display Details
+        System.out.println("\n--- Single Room ---");
+        single.displayRoomDetails();
+        System.out.println("Available: " + singleAvailable);
+
+        System.out.println("\n--- Double Room ---");
+        doubleRoom.displayRoomDetails();
+        System.out.println("Available: " + doubleAvailable);
+
+        System.out.println("\n--- Suite Room ---");
+        suite.displayRoomDetails();
+        System.out.println("Available: " + suiteAvailable);
+
+        System.out.println("\nApplication समाप्त (Terminated)");
     }
 }
