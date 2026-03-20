@@ -66,11 +66,16 @@ public class BookMyStayApp {
         System.out.println("\nNo inventory mutation occurs at this stage.");
 
         // --- UC6: Booking Confirmation & Allocation ---
-        BookingService bookingService = new BookingService(inventory);
+        BookingHistory bookingHistory = new BookingHistory();
+        BookingService bookingService = new BookingService(inventory, bookingHistory);
         bookingService.confirmBookings(bookingQueue.getQueue());
         bookingService.displayAllocatedRooms();
         System.out.println("\n=== Inventory After Booking ===");
         inventory.displayInventory();
+
+        // --- UC8: Historical Tracking & Reporting ---
+        BookingReportService reportService = new BookingReportService(bookingHistory);
+        reportService.generateSummaryReport();
 
         // --- UC2: object modeling, inheritance, abstraction, and static availability
         // using simple variables ---

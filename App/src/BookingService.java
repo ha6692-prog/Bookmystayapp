@@ -7,9 +7,11 @@ import java.util.Set;
 public class BookingService {
     private RoomInventory inventory;
     private Map<String, Set<String>> allocatedRooms;
+    private BookingHistory bookingHistory;
 
-    public BookingService(RoomInventory inventory) {
+    public BookingService(RoomInventory inventory, BookingHistory bookingHistory) {
         this.inventory = inventory;
+        this.bookingHistory = bookingHistory;
         this.allocatedRooms = new HashMap<>();
     }
 
@@ -23,6 +25,7 @@ public class BookingService {
                 String roomId = generateUniqueRoomId(roomType);
                 allocatedRooms.computeIfAbsent(roomType, k -> new HashSet<>()).add(roomId);
                 inventory.updateAvailability(roomType, available - 1);
+                bookingHistory.addConfirmedReservation(reservation); // Add to history
                 System.out.println("Confirmed: " + reservation + " | Room ID: " + roomId);
             } else {
                 System.out.println("Rejected (No availability): " + reservation);
