@@ -32,11 +32,10 @@ public class CancellationService {
         if (!bookingHistory.exists(reservationId)) {
             throw new ReservationNotFoundException("No reservation found for ID: " + reservationId);
         }
-        if (bookingHistory.isCancelled(reservationId)) {
+        if (!bookingHistory.isCancellable(reservationId)) {
             throw new ReservationAlreadyCancelledException("Reservation is already cancelled: " + reservationId);
         }
 
-        Reservation reservation = bookingHistory.getReservationById(reservationId);
         BookingService.AllocationRecord allocation = allocationsByReservationId.get(reservationId);
         if (allocation == null) {
             throw new InvalidInventoryStateException("No allocated room found for reservation: " + reservationId);

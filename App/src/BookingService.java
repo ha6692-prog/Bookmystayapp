@@ -134,8 +134,10 @@ public class BookingService {
 
     public void cancelBooking(UUID reservationId) {
         try {
-            String releasedRoomId = cancellationService.cancelReservation(reservationId);
-            System.out.println("Cancelled reservation: " + reservationId + " | Released Room ID: " + releasedRoomId);
+            synchronized (bookingLock) {
+                String releasedRoomId = cancellationService.cancelReservation(reservationId);
+                System.out.println("Cancelled reservation: " + reservationId + " | Released Room ID: " + releasedRoomId);
+            }
         } catch (BookingCancellationException e) {
             System.out.println("Cancellation failed for " + reservationId + " | Reason: " + e.getMessage());
         } catch (BookingValidationException e) {
