@@ -18,6 +18,35 @@ import java.util.UUID;
 
 public class BookMyStayApp {
 
+    private static void runConcurrentBookingSimulation() {
+        System.out.println("\n==================================");
+        System.out.println(" Concurrent Booking Simulation");
+        System.out.println("==================================");
+
+        RoomInventory concurrentInventory = new RoomInventory();
+        BookingHistory concurrentHistory = new BookingHistory();
+        BookingService concurrentBookingService = new BookingService(concurrentInventory, concurrentHistory);
+        BookingRequestQueue sharedQueue = new BookingRequestQueue();
+
+        String[] roomTypes = { "Single Room", "Double Room", "Suite Room" };
+        for (int i = 1; i <= 20; i++) {
+            String roomType = roomTypes[(i - 1) % roomTypes.length];
+            Reservation reservation = new Reservation("ConcurrentGuest" + i, roomType);
+            sharedQueue.addRequest(reservation);
+        }
+
+        System.out.println("Submitted requests: " + sharedQueue.size());
+        concurrentBookingService.processBookingsConcurrently(sharedQueue, 4);
+        concurrentBookingService.displayAllocatedRooms();
+        concurrentInventory.displayInventory();
+
+        int allocated = concurrentBookingService.getAllocatedRoomCount();
+        int remaining = concurrentInventory.getTotalAvailability();
+        int totalCapacity = allocated + remaining;
+        System.out.println(
+                "Consistency Check: allocated(" + allocated + ") + remaining(" + remaining + ") = " + totalCapacity);
+    }
+
     /**
      * Main method - entry point of the application
      * 
@@ -101,6 +130,9 @@ public class BookMyStayApp {
         // --- UC8: Historical Tracking & Reporting ---
         BookingReportService reportService = new BookingReportService(bookingHistory);
         reportService.generateSummaryReport();
+
+        // --- UC11: Concurrent Booking Processing with Synchronization ---
+        runConcurrentBookingSimulation();
 
         // --- UC2: object modeling, inheritance, abstraction, and static availability
         // using simple variables ---

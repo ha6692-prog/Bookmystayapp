@@ -44,15 +44,13 @@ public class CancellationService {
 
         Set<String> idsForType = allocatedRooms.get(allocation.getRoomType());
         if (idsForType == null || !idsForType.contains(allocation.getRoomId())) {
-            throw new InvalidInventoryStateException("Allocated room ID missing for rollback: " + allocation.getRoomId());
+            throw new InvalidInventoryStateException(
+                    "Allocated room ID missing for rollback: " + allocation.getRoomId());
         }
 
-        // Strict rollback sequence: record release, restore inventory, then mark cancellation.
+        // Strict rollback sequence: record release, restore inventory, then mark
+        // cancellation.
         releasedRoomIdStack.push(allocation.getRoomId());
-        idsForType.remove(allocation.getRoomId());
-        if (idsForType.isEmpty()) {
-            allocatedRooms.remove(allocation.getRoomType());
-        }
 
         int currentAvailability = inventory.getAvailability(allocation.getRoomType());
         int nextAvailability = currentAvailability + 1;
@@ -60,6 +58,11 @@ public class CancellationService {
         inventory.updateAvailability(allocation.getRoomType(), nextAvailability);
 
         bookingHistory.markCancelled(reservationId);
+
+        idsForType.remove(allocation.getRoomId());
+        if (idsForType.isEmpty()) {
+            allocatedRooms.remove(allocation.getRoomType());
+        }
         allocationsByReservationId.remove(reservationId);
         return allocation.getRoomId();
     }

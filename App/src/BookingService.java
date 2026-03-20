@@ -30,6 +30,7 @@ public class BookingService {
     private BookingHistory bookingHistory;
     private InvalidBookingValidator validator;
     private CancellationService cancellationService;
+    private final Object bookingLock;
 
     public BookingService(RoomInventory inventory, BookingHistory bookingHistory) {
         this.inventory = inventory;
@@ -37,6 +38,7 @@ public class BookingService {
         this.allocatedRooms = new HashMap<>();
         this.allocationsByReservationId = new HashMap<>();
         this.validator = new InvalidBookingValidator(inventory);
+        this.bookingLock = new Object();
         this.cancellationService = new CancellationService(
                 inventory,
                 bookingHistory,
@@ -49,8 +51,43 @@ public class BookingService {
         System.out.println("\n=== Booking Confirmation ===");
         while (!bookingQueue.isEmpty()) {
             Reservation reservation = bookingQueue.poll();
+            processSingleBooking(reservation, "main");
+        }
+    }
+
+    public void processBookingsConcurrently(BookingRequestQueue bookingQueue, int workerCount) {
+        if (workerCount <= 0) {
+            throw new InvalidBookingInputException("Worker count must be greater than zero.");
+        }
+        System.out.println("\n=== Concurrent Booking Processing ===");
+        Thread[] workers = new Thread[workerCount];
+        for (int i = 0; i < workerCount; i++) {
+            workers[i] = new Thread(() -> {
+                while (true) {
+                    Reservation reservation = bookingQueue.pollRequest();
+                    if (reservation == null) {
+                        return;
+                    }
+                    processSingleBooking(reservation, Thread.currentThread().getName());
+                }
+            }, "BookingWorker-" + (i + 1));
+            workers[i].start();
+        }
+
+        for (Thread worker : workers) {
             try {
-                validator.validateReservation(reservation);
+                worker.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new BookingValidationException("Concurrent processing interrupted.");
+            }
+        }
+    }
+
+    private void processSingleBooking(Reservation reservation, String actorThreadName) {
+        try {
+            validator.validateReservation(reservation);
+            synchronized (bookingLock) {
                 String roomType = reservation.getRoomType();
                 int available = inventory.getAvailability(roomType);
                 if (available <= 0) {
@@ -62,17 +99,18 @@ public class BookingService {
                 validator.validateInventoryTransition(roomType, available, nextAvailable);
                 allocatedRooms.computeIfAbsent(roomType, k -> new HashSet<>()).add(roomId);
                 inventory.updateAvailability(roomType, nextAvailable);
-                bookingHistory.addConfirmedReservation(reservation); // Add to history
+                bookingHistory.addConfirmedReservation(reservation);
                 allocationsByReservationId.put(
                         reservation.getReservationId(),
                         new AllocationRecord(roomType, roomId));
-                System.out.println("Confirmed: " + reservation + " | Room ID: " + roomId);
-            } catch (BookingValidationException e) {
-                System.out.println("Failed: " + reservation + " | Reason: " + e.getMessage());
-            } catch (Exception e) {
-                // Keep the system stable even for unexpected runtime errors.
-                System.out.println("Failed due to unexpected error for reservation " + reservation + ".");
+                System.out.println(
+                        "Confirmed (" + actorThreadName + "): " + reservation + " | Room ID: " + roomId);
             }
+        } catch (BookingValidationException e) {
+            System.out.println("Failed (" + actorThreadName + "): " + reservation + " | Reason: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println(
+                    "Failed due to unexpected error (" + actorThreadName + ") for reservation " + reservation + ".");
         }
     }
 
@@ -104,6 +142,16 @@ public class BookingService {
             System.out.println("Cancellation failed for " + reservationId + " | Reason: " + e.getMessage());
         } catch (Exception e) {
             System.out.println("Cancellation failed due to unexpected error for " + reservationId + ".");
+        }
+    }
+
+    public int getAllocatedRoomCount() {
+        synchronized (bookingLock) {
+            int total = 0;
+            for (Set<String> ids : allocatedRooms.values()) {
+                total += ids.size();
+            }
+            return total;
         }
     }
 }

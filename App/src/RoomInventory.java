@@ -8,7 +8,7 @@ import java.util.Set;
  * using HashMap as a single source of truth.
  */
 public class RoomInventory {
-    private Map<String, Integer> availability;
+    private final Map<String, Integer> availability;
 
     public RoomInventory() {
         availability = new HashMap<>();
@@ -17,14 +17,14 @@ public class RoomInventory {
         availability.put("Suite Room", 2);
     }
 
-    public int getAvailability(String roomType) {
+    public synchronized int getAvailability(String roomType) {
         if (!isSupportedRoomType(roomType)) {
             throw new InvalidBookingInputException("Room type not found: " + roomType);
         }
         return availability.get(roomType);
     }
 
-    public void updateAvailability(String roomType, int count) {
+    public synchronized void updateAvailability(String roomType, int count) {
         if (!isSupportedRoomType(roomType)) {
             throw new InvalidInventoryStateException("Cannot update unknown room type: " + roomType);
         }
@@ -35,12 +35,20 @@ public class RoomInventory {
         availability.put(roomType, count);
     }
 
-    public boolean isSupportedRoomType(String roomType) {
+    public synchronized boolean isSupportedRoomType(String roomType) {
         return roomType != null && availability.containsKey(roomType.trim());
     }
 
-    public Set<String> getSupportedRoomTypes() {
+    public synchronized Set<String> getSupportedRoomTypes() {
         return new HashSet<>(availability.keySet());
+    }
+
+    public synchronized int getTotalAvailability() {
+        int total = 0;
+        for (Integer count : availability.values()) {
+            total += count;
+        }
+        return total;
     }
 
     public void displayInventory() {

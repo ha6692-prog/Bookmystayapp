@@ -7,35 +7,35 @@ import java.util.Set;
 import java.util.UUID;
 
 public class BookingHistory {
-    private Map<UUID, Reservation> reservationsById;
-    private Set<UUID> cancelledReservationIds;
+    private final Map<UUID, Reservation> reservationsById;
+    private final Set<UUID> cancelledReservationIds;
 
     public BookingHistory() {
         this.reservationsById = new HashMap<>();
         this.cancelledReservationIds = new HashSet<>();
     }
 
-    public void addConfirmedReservation(Reservation reservation) {
+    public synchronized void addConfirmedReservation(Reservation reservation) {
         this.reservationsById.put(reservation.getReservationId(), reservation);
     }
 
-    public boolean exists(UUID reservationId) {
+    public synchronized boolean exists(UUID reservationId) {
         return this.reservationsById.containsKey(reservationId);
     }
 
-    public boolean isCancelled(UUID reservationId) {
+    public synchronized boolean isCancelled(UUID reservationId) {
         return this.cancelledReservationIds.contains(reservationId);
     }
 
-    public boolean isCancellable(UUID reservationId) {
+    public synchronized boolean isCancellable(UUID reservationId) {
         return exists(reservationId) && !isCancelled(reservationId);
     }
 
-    public Reservation getReservationById(UUID reservationId) {
+    public synchronized Reservation getReservationById(UUID reservationId) {
         return this.reservationsById.get(reservationId);
     }
 
-    public void markCancelled(UUID reservationId) {
+    public synchronized void markCancelled(UUID reservationId) {
         if (!exists(reservationId)) {
             throw new ReservationNotFoundException("Cannot cancel. Reservation not found: " + reservationId);
         }
@@ -45,7 +45,7 @@ public class BookingHistory {
         this.cancelledReservationIds.add(reservationId);
     }
 
-    public List<Reservation> getConfirmedReservations() {
+    public synchronized List<Reservation> getConfirmedReservations() {
         List<Reservation> active = new ArrayList<>();
         for (Map.Entry<UUID, Reservation> entry : reservationsById.entrySet()) {
             if (!cancelledReservationIds.contains(entry.getKey())) {
@@ -55,7 +55,7 @@ public class BookingHistory {
         return active;
     }
 
-    public List<Reservation> getCancelledReservations() {
+    public synchronized List<Reservation> getCancelledReservations() {
         List<Reservation> cancelled = new ArrayList<>();
         for (UUID id : cancelledReservationIds) {
             Reservation reservation = reservationsById.get(id);
@@ -64,5 +64,9 @@ public class BookingHistory {
             }
         }
         return cancelled;
+    }
+
+    public synchronized int getActiveConfirmedCount() {
+        return getConfirmedReservations().size();
     }
 }
