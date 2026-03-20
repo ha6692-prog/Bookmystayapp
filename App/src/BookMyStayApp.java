@@ -37,6 +37,7 @@ public class BookMyStayApp {
         rooms.add(doubleRoom);
         rooms.add(suite);
         RoomInventory inventory = new RoomInventory();
+        InvalidBookingValidator validator = new InvalidBookingValidator(inventory);
 
         // --- UC4: Search Service ---
         SearchService searchService = new SearchService(inventory);
@@ -57,9 +58,14 @@ public class BookMyStayApp {
             String roomType = scanner.nextLine();
             if (roomType.equalsIgnoreCase("done"))
                 break;
-            Reservation reservation = new Reservation(guest, roomType);
-            bookingQueue.addRequest(reservation);
-            System.out.println("Request added: " + reservation);
+            try {
+                validator.validateReservationInput(guest, roomType);
+                Reservation reservation = new Reservation(guest, roomType);
+                bookingQueue.addRequest(reservation);
+                System.out.println("Request added: " + reservation);
+            } catch (BookingValidationException e) {
+                System.out.println("Request rejected: " + e.getMessage());
+            }
         }
         scanner.close();
         bookingQueue.displayQueue();

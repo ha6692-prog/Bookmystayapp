@@ -9,6 +9,9 @@ public class BookingRequestQueue {
     }
 
     public void addRequest(Reservation reservation) {
+        if (reservation == null) {
+            throw new InvalidBookingInputException("Cannot enqueue a null reservation.");
+        }
         queue.add(reservation);
     }
 

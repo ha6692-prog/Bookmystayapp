@@ -10,7 +10,7 @@ public class BookingReportService {
     public void generateSummaryReport() {
         System.out.println("\n=== Booking Summary Report ===");
         List<Reservation> history = bookingHistory.getConfirmedReservations();
-        
+
         if (history.isEmpty()) {
             System.out.println("No confirmed bookings found.");
             return;

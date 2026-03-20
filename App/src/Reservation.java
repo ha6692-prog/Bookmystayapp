@@ -6,8 +6,14 @@ public class Reservation {
     private UUID reservationId;
 
     public Reservation(String guestName, String roomType) {
-        this.guestName = guestName;
-        this.roomType = roomType;
+        if (guestName == null || guestName.trim().isEmpty()) {
+            throw new InvalidBookingInputException("Guest name is required.");
+        }
+        if (roomType == null || roomType.trim().isEmpty()) {
+            throw new InvalidBookingInputException("Room type is required.");
+        }
+        this.guestName = guestName.trim();
+        this.roomType = roomType.trim();
         this.reservationId = UUID.randomUUID();
     }
 
