@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class BookMyStayApp {
 
@@ -30,5 +31,24 @@ public class BookMyStayApp {
         // Verify inventory unchanged
         System.out.println("\n=== Inventory After Search (unchanged) ===");
         inventory.displayInventory();
+        
+        // --- UC5: Booking Request Intake ---
+        BookingRequestQueue bookingQueue = new BookingRequestQueue();
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("\nEnter booking requests (type 'done' to finish):");
+        while (true) {
+            System.out.print("Guest Name: ");
+            String guest = scanner.nextLine();
+            if (guest.equalsIgnoreCase("done")) break;
+            System.out.print("Room Type (Single Room/Double Room/Suite Room): ");
+            String roomType = scanner.nextLine();
+            if (roomType.equalsIgnoreCase("done")) break;
+            Reservation reservation = new Reservation(guest, roomType);
+            bookingQueue.addRequest(reservation);
+            System.out.println("Request added: " + reservation);
+        }
+        scanner.close();
+        bookingQueue.displayQueue();
+        System.out.println("\nNo inventory mutation occurs at this stage.");
     }
 }
