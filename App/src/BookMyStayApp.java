@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class BookMyStayApp {
 
     public static void main(String[] args) {
@@ -9,29 +12,23 @@ public class BookMyStayApp {
         Room doubleRoom = new DoubleRoom();
         Room suite = new SuiteRoom();
 
-        // Initialize Inventory (UC3)
+        // Store rooms in list (polymorphism)
+        List<Room> rooms = new ArrayList<>();
+        rooms.add(single);
+        rooms.add(doubleRoom);
+        rooms.add(suite);
+
+        // Initialize inventory (UC3)
         RoomInventory inventory = new RoomInventory();
 
-        // Display Room Details + Availability from HashMap
-        System.out.println("\n--- Single Room ---");
-        single.displayRoomDetails();
-        System.out.println("Available: " + inventory.getAvailability("Single Room"));
+        // Initialize search service (UC4)
+        SearchService searchService = new SearchService(inventory);
 
-        System.out.println("\n--- Double Room ---");
-        doubleRoom.displayRoomDetails();
-        System.out.println("Available: " + inventory.getAvailability("Double Room"));
+        // Perform search (READ ONLY)
+        searchService.searchAvailableRooms(rooms);
 
-        System.out.println("\n--- Suite Room ---");
-        suite.displayRoomDetails();
-        System.out.println("Available: " + inventory.getAvailability("Suite Room"));
-
-        // Show full inventory
-        inventory.displayInventory();
-
-        // Example update
-        inventory.updateAvailability("Single Room", 4);
-
-        System.out.println("\nAfter Update:");
+        // Verify inventory unchanged
+        System.out.println("\n=== Inventory After Search (unchanged) ===");
         inventory.displayInventory();
     }
 }
