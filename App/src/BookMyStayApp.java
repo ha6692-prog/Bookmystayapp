@@ -1,26 +1,98 @@
+
 /**
  * BookMyStayApp
  * 
  * This class serves as the entry point for the Hotel Booking Management System.
- * It demonstrates how a Java application starts execution using the main() method.
+ * It demonstrates how a Java application starts execution using the main()
+ * method.
  * 
  * The application prints a welcome message along with version details.
  * 
  * @author Hitesh
  * @version 1.0
  */
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Scanner;
+
 public class BookMyStayApp {
 
     /**
      * Main method - entry point of the application
+     * 
      * @param args command-line arguments
      */
     public static void main(String[] args) {
-
         System.out.println("==================================");
         System.out.println("   Welcome to BookMyStayApp");
         System.out.println("   Hotel Booking System v1.0");
         System.out.println("==================================");
 
+        // --- UC3: Room & Inventory Setup ---
+        Room single = new SingleRoom();
+        Room doubleRoom = new DoubleRoom();
+        Room suite = new SuiteRoom();
+        List<Room> rooms = new ArrayList<>();
+        rooms.add(single);
+        rooms.add(doubleRoom);
+        rooms.add(suite);
+        RoomInventory inventory = new RoomInventory();
+
+        // --- UC4: Search Service ---
+        SearchService searchService = new SearchService(inventory);
+        searchService.searchAvailableRooms(rooms);
+        System.out.println("\n=== Inventory After Search (unchanged) ===");
+        inventory.displayInventory();
+
+        // --- UC5: Booking Request Intake ---
+        BookingRequestQueue bookingQueue = new BookingRequestQueue();
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("\nEnter booking requests (type 'done' to finish):");
+        while (true) {
+            System.out.print("Guest Name: ");
+            String guest = scanner.nextLine();
+            if (guest.equalsIgnoreCase("done"))
+                break;
+            System.out.print("Room Type (Single Room/Double Room/Suite Room): ");
+            String roomType = scanner.nextLine();
+            if (roomType.equalsIgnoreCase("done"))
+                break;
+            Reservation reservation = new Reservation(guest, roomType);
+            bookingQueue.addRequest(reservation);
+            System.out.println("Request added: " + reservation);
+        }
+        scanner.close();
+        bookingQueue.displayQueue();
+        System.out.println("\nNo inventory mutation occurs at this stage.");
+
+        // --- UC6: Booking Confirmation & Allocation ---
+        BookingService bookingService = new BookingService(inventory);
+        bookingService.confirmBookings(bookingQueue.getQueue());
+        bookingService.displayAllocatedRooms();
+        System.out.println("\n=== Inventory After Booking ===");
+        inventory.displayInventory();
+
+        // --- UC2: object modeling, inheritance, abstraction, and static availability
+        // using simple variables ---
+        System.out.println("\n===== BookMyStayApp v1.0 =====");
+        // Create Room Objects (Polymorphism)
+        Room singleRoom = new SingleRoom();
+        Room doubleRoom2 = new DoubleRoom();
+        Room suiteRoom = new SuiteRoom();
+        // Static Availability (NO data structures yet)
+        int singleAvailable = 5;
+        int doubleAvailable = 3;
+        int suiteAvailable = 2;
+        // Display Details
+        System.out.println("\n--- Single Room ---");
+        singleRoom.displayRoomDetails();
+        System.out.println("Available: " + singleAvailable);
+        System.out.println("\n--- Double Room ---");
+        doubleRoom2.displayRoomDetails();
+        System.out.println("Available: " + doubleAvailable);
+        System.out.println("\n--- Suite Room ---");
+        suiteRoom.displayRoomDetails();
+        System.out.println("Available: " + suiteAvailable);
+        System.out.println("\nApplication समाप्त (Terminated)");
     }
 }
