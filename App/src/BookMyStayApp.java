@@ -31,7 +31,7 @@ public class BookMyStayApp {
         // Verify inventory unchanged
         System.out.println("\n=== Inventory After Search (unchanged) ===");
         inventory.displayInventory();
-        
+
         // --- UC5: Booking Request Intake ---
         BookingRequestQueue bookingQueue = new BookingRequestQueue();
         Scanner scanner = new Scanner(System.in);
@@ -39,10 +39,12 @@ public class BookMyStayApp {
         while (true) {
             System.out.print("Guest Name: ");
             String guest = scanner.nextLine();
-            if (guest.equalsIgnoreCase("done")) break;
+            if (guest.equalsIgnoreCase("done"))
+                break;
             System.out.print("Room Type (Single Room/Double Room/Suite Room): ");
             String roomType = scanner.nextLine();
-            if (roomType.equalsIgnoreCase("done")) break;
+            if (roomType.equalsIgnoreCase("done"))
+                break;
             Reservation reservation = new Reservation(guest, roomType);
             bookingQueue.addRequest(reservation);
             System.out.println("Request added: " + reservation);
@@ -50,5 +52,15 @@ public class BookMyStayApp {
         scanner.close();
         bookingQueue.displayQueue();
         System.out.println("\nNo inventory mutation occurs at this stage.");
+
+        // --- UC6: Booking Confirmation & Allocation ---
+        BookingService bookingService = new BookingService(inventory);
+        // Confirm bookings from the queue (FIFO)
+        bookingService.confirmBookings(bookingQueue.getQueue());
+        // Display allocated rooms
+        bookingService.displayAllocatedRooms();
+        // Show updated inventory
+        System.out.println("\n=== Inventory After Booking ===");
+        inventory.displayInventory();
     }
 }
